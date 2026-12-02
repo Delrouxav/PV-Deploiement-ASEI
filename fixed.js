@@ -1,5 +1,6 @@
 function pvDateFR(v){return String(v||'').replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3/$2/$1');}
-function pvPdfName(p){return (String(p.order||'Sans-commande').trim().replace(/[\\/:*?"<>|\x00-\x1f]/g,'-')||'Sans-commande')+'_'+(pvDateFR(p.date).replace(/\//g,'-')||'Sans-date');}
+function pvTransmissionName(pvs){const orders=[...new Set(pvs.map(p=>String(p.order??'').trim()||'Sans-commande'))];return (pvs.length>1?'PVs':'PV')+' de déploiement - '+orders.join(' - ');}
+function pvPdfName(pvs){return pvTransmissionName(pvs).replace(/[\\/:*?"<>|\x00-\x1f]/g,'-');}
 function fixedPV(){
  ensureSignerList();
  const p=pv();
@@ -23,7 +24,7 @@ async function printFixed(ids){
  if(pages.length!==2){alert('Le PV doit contenir deux pages.');return;}
  const over=[...document.querySelectorAll('.fxpage textarea')].find(e=>e.scrollHeight>e.clientHeight+2);
  if(over){alert('Un commentaire dépasse son espace. Raccourcissez-le avant impression.');over.focus();return;}
- const filename=batch&&ids.length>1?"PV_ASEI_"+ids.length+"_documents":pvPdfName(pv());
+ const filename=pvPdfName(batch?ids.map(id=>state.pvs[id]):[pv()]);
  const native=!!window.ASEIPrint;
  if(!native && window.Capacitor?.isNativePlatform()){alert('Module PDF Android absent : installez le nouvel APK avec MainActivity.java V1.8.');return;}
  try{
