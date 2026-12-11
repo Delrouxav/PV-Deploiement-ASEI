@@ -17,3 +17,8 @@
 
 /* V2.4.6 : logos agrandis, application et PDF */
 .modelhead img{width:120px;height:67.5px;flex-shrink:0}.pvbrand img{width:105px;max-height:75px;flex-shrink:0}.fxpage .modelhead{height:68px}.fxpage .modelhead img{height:60px;flex-shrink:0}.fxpage .modelhead img:first-child,.fxpage .modelhead img:last-child{width:97.5px}
+
+/* V2.4.8 : ergonomie du formulaire et du PDF */
+.fxpage .fxequip td{height:21px;padding:1px 2px}.fxpage .fxold td{height:26px;padding:1px 2px}.fxpage .fxequip .fxfield,.fxpage .fxold .fxfield{min-height:16px}.fxpage .fxequip .fxfield:has(span),.fxpage .fxold .fxfield:has(span){gap:1px}.fxpage .fxother{width:105px;max-width:105px}.fxpage .fxcategory{column-gap:3px}.fxpage .fxorder{flex:0 0 235px;margin-left:auto;min-width:0}.fxpage .fxorder .fxfield{width:100%}.fxpage .modelhead img:last-child{width:116px;height:66px}.modelhead img:last-child{width:140px;height:74px}.pvbrand img:last-child{width:122px;max-height:82px}
+
+.actionedit{display:flex;align-items:center;gap:3px;margin:5px 0}.actionedit input{flex:1;min-width:0}.actionedit button{padding:7px;flex-shrink:0}.fxpage .fxactions td{height:25px;padding:1px 2px}.fxpage .fxactions textarea{height:12px}.fxpage .fxactions{font-size:10px;line-height:1.1}.fxpage footer{bottom:4mm}.fxpage .fxcols{align-items:start}
