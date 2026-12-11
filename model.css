@@ -27,3 +27,6 @@
 
 /* V2.5.1 */
 .fxpage .fxorder{flex-basis:310px}.fxpage .fxorder .fxfield input{min-width:0}.ncactive::after{background:linear-gradient(to bottom right,transparent calc(50% - 1.8px),#d00000 calc(50% - 1.8px),#d00000 calc(50% + 1.8px),transparent calc(50% + 1.8px));print-color-adjust:exact;-webkit-print-color-adjust:exact}
+
+/* V2.5.2 : date de livraison et installateur */
+.fxpage .fxportable{width:85%;table-layout:fixed}.fxpage .fxportable th:nth-child(2),.fxpage .fxportable th:nth-child(3){width:45px}.fxpage .fxportable th:last-child{width:170px}.fxpage .fxportable input[type=date]{width:100%;max-width:none;min-width:0}.fxpage .fxportable td:last-child .fxfield{width:100%}.fxpage .fxinstaller{min-width:0}.fxpage .fxinstaller select{min-width:0}
