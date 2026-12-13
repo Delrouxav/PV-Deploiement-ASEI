@@ -30,3 +30,8 @@
 
 /* V2.5.2 : date de livraison et installateur */
 .fxpage .fxportable{width:85%;table-layout:fixed}.fxpage .fxportable th:nth-child(2),.fxpage .fxportable th:nth-child(3){width:45px}.fxpage .fxportable th:last-child{width:170px}.fxpage .fxportable input[type=date]{width:100%;max-width:none;min-width:0}.fxpage .fxportable td:last-child .fxfield{width:100%}.fxpage .fxinstaller{min-width:0}.fxpage .fxinstaller select{min-width:0}
+
+/* V2.8.1 : scanner série compact, aligné comme le scanner ASEI. */
+.fxpage .fxserial .fxfield{flex:1;min-width:0;flex-wrap:nowrap}
+.fxpage .fxserial .fxfield input{width:0;min-width:0;flex:1}
+.fxpage .fxserial button{flex:0 0 auto}
