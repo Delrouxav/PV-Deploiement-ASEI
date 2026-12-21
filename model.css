@@ -35,3 +35,6 @@
 .fxpage .fxserial .fxfield{flex:1;min-width:0;flex-wrap:nowrap}
 .fxpage .fxserial .fxfield input{width:0;min-width:0;flex:1}
 .fxpage .fxserial button{flex:0 0 auto}
+
+/* V3.3.5 : formulaire A4 stable sur WebView mobile, sans agrandissement automatique du texte. */
+.fxpage{-webkit-text-size-adjust:100%;text-size-adjust:100%;flex-shrink:0}

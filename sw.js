@@ -1,5 +1,5 @@
-/* PV Déploiement ASEI V3.3.4 — restauration de la PWA, sans modification métier. */
-const C='pvasei-v334-reparation-identite-20261219';
+/* PV Déploiement ASEI V3.3.5 TEST — identité et périmètre PWA conservés. */
+const C='pvasei-v335-test-pdf';
 const SCOPE=new URL(self.registration.scope);
 const FILES=['./','index.html','folders-v334.js','app-v332.js','dashboard-v332.js','management-v332.js','mail.js','export-v332.js','reminder.js','model.js','fixed-v332.js','model.css','asei.jpeg','spie.jpeg','stock.js','manifest.json','manifest.webmanifest','icon.png','icon512.png'];
 const CDN=new Set([

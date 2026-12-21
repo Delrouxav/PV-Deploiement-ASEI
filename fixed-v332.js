@@ -48,6 +48,45 @@ function fixedPV(){
  return `<div class="noprint fxtools"><button onclick="newPV()">Nouveau PV</button><button onclick="deletePV()">Supprimer ce PV</button><button onclick="duplicatePV()">Dupliquer</button><button onclick="showChecks()">Contrôles</button><button onclick="showPVHistory()">Historique</button><button onclick="printFixed()">Imprimer / PDF</button><select onchange="state.active=this.value;save();view('pv')">${Object.keys(state.pvs).filter(k=>!state.pvs[k].archivedAt).map(k=>`<option value="${esc(k)}" ${k===state.active?'selected':''}>${esc(pvDateFR(state.pvs[k].date))} — ${esc(pvReference(state.pvs[k])||'Brouillon')}</option>`).join('')}</select><small>Sur téléphone, défiler horizontalement pour remplir le document.</small></div><div class="fxscroll"><div class="fxpage">${head}${deploymentChecks(p)}<div class="fxrow">${f('date','Date','date')}</div><div class="fxrow fxorderrow">${compactSelect('installer','Nom de l’installateur',state.lists.techSigners.map(formatSignerName),'fxinstaller')}<div class="fxorder">${f('order','Numéro de commande')}<button class="noprint" onclick="findOrder()">Rechercher</button></div></div>${band('Établissement')}${f('site','Établissement')}${f('antenna','Antenne/site')}${band('Utilisateur / utilisatrice')}<div class="fxrow">${f('last','Nom')}<button class="noprint" onclick="findUser(false)">Rechercher</button>${ck('multi','Multi-utilisateurs')}</div>${f('first','Prénom')}${compactSelect('service','Service / Fonction',state.lists.services||[],'fxservice')}<div class="noprint" style="padding:2px 0"><label style="margin:0">Adresse mail utilisateur (facultatif) <input type="email" value="${esc(p.recipeMail)}" placeholder="${esc(exportMail(p))}" onchange="set('recipeMail',this.value)" style="width:55%;padding:2px"></label></div><div class="fxrow">${f('building','Bâtiment')}${compactSelect('floor','Étage',['RDJ','RDC','1er','2ème','3ème','4ème','5ème'],'fxfloor')}<div class="fxoffice">${f('office','N° de bureau')}</div></div><h2>Informations sur les matériels</h2>${band('Nouvelle configuration')}<b><i>Informations du bien père</i></b> ${opts('pcStatus',['DSP','NEW'])}<div class="fxframe"><div class="fxrow">N° inventaire Bien Père : ${id('pcId')}</div><div class="fxcategory">Catégorie : ${opts('category',['Poste fixe','Portable','Serveur','Switch'])}${radio('category','Autre','Autre :')} <div class="fxother">${f('categoryOther')}</div></div><div class="fxrow"><div class="fxbrand">${brand('pcBrand','Marque')}</div>${f('pcModel','Modèle')}<div class="fxtag">${serialField('pcTag','Service Tag')}</div></div></div><b><i>Informations des biens fils</i></b><div class="noprint childtools"><button type="button" onclick="changeChildCount(1)">+ Ajouter un bien fils</button><button type="button" onclick="changeChildCount(-1)" ${childKeys(p).length<=3?'disabled':''}>− Retirer le dernier</button><small>${childKeys(p).length} lignes disponibles${childKeys(p).length>3?' — lignes supplémentaires en annexe':''}</small></div>${table(['DSP','NEW','Catégorie','N° ASEI','Marque','Modèle','Service Tag'],childKeys(p).slice(0,3).map(k=>[radio(k+'Status','DSP',''),radio(k+'Status','NEW',''),f(k+'Category'),id(k+'Id'),brand(k+'Brand'),f(k+'Model'),serialField(k+'Tag')]),'fxequip')}${ncHeading('Matériels retirés','oldNC')}${ncWrap('oldNC',table(['Éléments','N° ASEI','Marque','Modèle','Réaffecté','Retour Loueur','Option achat'],keys.map((k,i)=>[k==='extra'?f('oldExtraOther','Autre :'):names[i],id('old'+k),brand('old'+k+'brand'),sel('old'+k+'model',state.lists[k]||[]),ck('old'+k+'re'),ck('old'+k+'ret'),opts('old'+k+'dest',['Resté sur site','Retour loueur'])]),'fxold'))}<div class="fxcols"><div>${ncHeading('Action sur l’ancien poste','aNC')}${ncWrap('aNC',act(oldActions,'a'))}</div><div>${ncHeading('Action sur le nouveau poste','bNC')}${ncWrap('bNC',act(newActions,'b'))}</div></div><footer>Page 1 / ${2+Math.ceil((childKeys(p).length-3)/25)}</footer></div><div class="fxpage"><h2>Liste de Contrôles Opératoires</h2>${table(['','OUI','NON','Commentaires'],controls.map((l,i)=>[esc(l)+(i===1?`<div class="fxhanded">${f('handedTo',':')}</div>`:''),radio('c'+i,'Oui',''),radio('c'+i,'Non',''),a('c'+i+'note')]),'fxcontrols')}${band('Observations :')}<div class="fxnotes">${a('obs')}</div><b>Si ordinateur portable :</b>${table(['','Oui','Non','À livrer le'],[['sac','Sacoche'],['mouse','Souris'],['charger','Chargeur']].map(([k,l])=>[l,radio(k,'Oui',''),radio(k,'Non',''),f(k+'Delivery','','date')]),'fxportable')}<div>Actions restantes à réaliser sur le poste : ${opts('remaining',['Non','Oui'])} ${ck('incident','Fiche de dysfonctionnement')}</div><div class="fxnotes">${a('remainingText')}</div>${band('Réserves et commentaires :')}<div class="fxnotes">${a('reserve')}</div>${band('Indice de satisfaction de la prestation SPIE Infoservices :')}<div>${opts('satisfaction',['Très satisfaisant','Satisfaisant','Moyennement satisfaisant','Non satisfaisant'])}</div><div class="fxcols fxsign">${['user','tech'].map(k=>`<div class="fxsignbox"><b>${k==='user'?'Utilisateur A.S.E.I.':'Intervenant SPIE'}</b>${k==='user'?`<label class="fxfield"><span>Nom et prénom :</span><input aria-label="Nom et prénom" value="${esc(p.clientSigner)}" onchange="this.value=formatSignerName(this.value);rememberClientSigner(this.value)" oninput="set('clientSigner',this.value)"><button class="noprint" onclick="findUser(true)">Recherche</button><select class="noprint" style="flex:0 0 28px;width:28px;padding:0" aria-label="Signataires enregistrés" onchange="chooseClientSigner(this.value)"><option value="">Choisir</option>${state.lists.clientSigners.map((n,i)=>`<option value="s:${i}">${esc(n)}</option>`).join('')}<option value="new">+ Nouveau signataire</option></select></label>`+`<label class="fxcheck"><input type="checkbox" ${p.noClientSigner?'checked':''} onchange="setNoClientSigner(this.checked)"> Aucune personne disponible pour signer</label>`:signerSelect}${sigDate(k==='user'?'clientSignDate':'techSignDate')}<canvas id="sig${k}" width="600" height="160"></canvas><button class="noprint" onclick="openSignature('${k}')">Agrandir / signer</button></div>`).join('')}</div><footer>Page 2 / ${2+Math.ceil((childKeys(p).length-3)/25)}</footer></div>${Array.from({length:Math.ceil((childKeys(p).length-3)/25)},(_,i)=>`<div class="fxpage fxannex">${head}<h2>Annexe — Biens fils supplémentaires</h2><p>Commande : ${esc(p.order)} — Bien père : ${esc(p.pcId)}</p>${table(['DSP','NEW','Catégorie','N° ASEI','Marque','Modèle','Service Tag'],childKeys(p).slice(3+i*25,28+i*25).map(k=>[radio(k+'Status','DSP',''),radio(k+'Status','NEW',''),f(k+'Category'),id(k+'Id'),brand(k+'Brand'),f(k+'Model'),serialField(k+'Tag')]),'fxequip')}<footer>Page ${i+3} / ${2+Math.ceil((childKeys(p).length-3)/25)}</footer></div>`).join('')}</div>`;
 }
 function checkOverflow(el){el.classList.toggle('fxoverflow',el.scrollHeight>el.clientHeight+2)}
+
+// V3.3.5: measure cloned, print-only pages, never the editable form or Android screen viewport.
+function preparePdfFrame(html){
+ return new Promise((resolve,reject)=>{
+  const frame=document.createElement('iframe');
+  frame.title='Contrôle de la mise en page PDF';
+  frame.setAttribute('aria-hidden','true');
+  frame.style.cssText='position:fixed;left:-10000px;top:0;width:210mm;height:297mm;opacity:0;pointer-events:none;border:0;';
+  let timer=setTimeout(()=>{frame.remove();reject(Error('Préparation PDF trop longue. Réessayez.'));},15000);
+  frame.onload=async()=>{
+   try{
+    const doc=frame.contentDocument;if(!doc||!doc.querySelector('.fxpage'))throw Error('Document PDF vide');
+    if(doc.fonts?.ready)await doc.fonts.ready;
+    await Promise.all([...doc.images].map(img=>img.decode?img.decode():Promise.resolve()));
+    clearTimeout(timer);frame.onload=null;resolve(frame);
+   }catch(e){clearTimeout(timer);frame.remove();reject(e);}
+  };
+  frame.srcdoc=html;document.body.appendChild(frame);
+ });
+}
+function inspectPdfLayout(doc,count){
+ const pages=[...doc.querySelectorAll('.fxpage')];
+ if(pages.length!==count)return 'nombre de pages inattendu';
+ for(const [i,page] of pages.entries()){
+  const footer=page.querySelector('footer');
+  if(!footer)return 'page '+(i+1)+' : pied de page absent';
+  const bounds=page.getBoundingClientRect(),foot=footer.getBoundingClientRect(),view=doc.defaultView;
+  const style=view.getComputedStyle(page),left=bounds.left+parseFloat(style.paddingLeft||0),right=bounds.right-parseFloat(style.paddingRight||0);
+  for(const el of page.querySelectorAll('*')){
+   if(el===footer||footer.contains(el))continue;
+   const box=el.getBoundingClientRect();
+   if(box.width===0||box.height===0)continue;
+   if(box.bottom>foot.top-3||box.right>right+2||box.left<left-2)return 'page '+(i+1)+' : '+(el.getAttribute('aria-label')||el.closest('table')?.previousElementSibling?.textContent?.trim().slice(0,55)||el.className?.toString()?.slice(0,55)||'contenu');
+   if(el.matches('.pdfcomment,.pdfvalue')&&(el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2))return 'page '+(i+1)+' : texte trop long';
+  }
+ }
+ return '';
+}
+
 async function printFixed(ids, archive=false){
  const batch=Array.isArray(ids); const original=state.active;
  if(batch){if(!ids.length)return; if(!archive&&ids.some(id=>!mailSigned(state.pvs[id]||{}))){alert("PV non signé");return;}}
@@ -58,12 +97,6 @@ async function printFixed(ids, archive=false){
 
  const pages=[...document.querySelectorAll('.fxpage')];
  if(pages.length<2){alert('Le PV est incomplet.');return;}
- const mailRows=pages.flatMap(pg=>[...pg.querySelectorAll('div.noprint')].filter(e=>e.querySelector('input[type=email]')));mailRows.forEach(e=>e.style.display='none');
- const overflow=pages.some(pg=>{const foot=pg.querySelector('footer');return [...pg.children].some(el=>el!==foot&&el.getBoundingClientRect().bottom>foot.getBoundingClientRect().top-4)});
- mailRows.forEach(e=>e.style.display='');
- if(overflow){alert('Le contenu dépasse la zone imprimable. Réduisez les textes ou le nombre d’actions pour conserver deux pages.');return;}
- const over=[...document.querySelectorAll('.fxpage textarea')].find(e=>e.scrollHeight>e.clientHeight+2);
- if(over){alert('Un commentaire dépasse son espace. Raccourcissez-le avant impression.');over.focus();return;}
  const filename=pvPdfName(batch?ids.map(id=>state.pvs[id]):[pv()]);
  const native=!!window.ASEIPrint;
  if(!native && window.Capacitor?.isNativePlatform()){alert('Module PDF Android absent : installez le nouvel APK avec MainActivity.java V1.8.');return;}
@@ -77,13 +110,20 @@ async function printFixed(ids, archive=false){
  if(el.tagName==='CANVAS'){const img=document.createElement('img');img.src=el.toDataURL();img.style.cssText='width:100%;height:100px;object-fit:contain';dst.replaceWith(img);}
  else if(el.tagName==='IMG'){dst.src=el.getAttribute('src').includes('asei.jpeg')?PDF_LOGOS.asei:PDF_LOGOS.spie;}
  else if(el.type==='checkbox'||el.type==='radio'){const span=document.createElement('span');span.className='pdfcheck';span.textContent=el.checked?'✓':'';dst.replaceWith(span);}
- else {const span=document.createElement('span');span.className='pdfvalue';span.textContent=el.tagName==='SELECT'?(el.selectedOptions[0]?.textContent||''):el.type==='date'?pvDateFR(el.value):el.value;if(el.tagName==='TEXTAREA'){span.style.cssText='display:block;white-space:pre-wrap;height:'+el.offsetHeight+'px;overflow:hidden';}dst.replaceWith(span);}
+ else {const span=document.createElement('span');span.className='pdfvalue';span.textContent=el.tagName==='SELECT'?(el.selectedOptions[0]?.textContent||''):el.type==='date'?pvDateFR(el.value):el.value;if(el.tagName==='TEXTAREA'){span.classList.add('pdfcomment');span.style.cssText='display:block;white-space:pre-wrap;min-height:'+el.offsetHeight+'px';}dst.replaceWith(span);}
  });clone.querySelectorAll('.noprint').forEach(e=>e.remove());return clone.outerHTML;});
  collected.push(...copies);
  if(batch&&id!==ids[ids.length-1])continue;
  const css=await fetch('model.css').then(r=>{if(!r.ok)throw Error('CSS indisponible');return r.text()});
- const html='<!doctype html><html lang="fr"><meta charset="utf-8"><title>'+esc(filename)+'</title><style>'+css+'\n*{box-sizing:border-box}body{margin:0;background:white}.fxpage{margin:0;break-after:page;page-break-after:always}.fxpage:last-child{break-after:auto;page-break-after:auto}.pdfvalue{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}.pdfcheck{display:inline-block;width:10px;height:10px;border:1px solid #333;line-height:9px;text-align:center;margin:1px 2px}.fxpage .fxsign img{height:100px} @page{size:A4;margin:0}</style>'+collected.join('')+'</html>';
- if(archive){return {html,pages:collected.map(pg=>html.replace(collected.join(''),()=>pg))};} if(native){window.ASEIPrint.print(html,filename);}else{const frame=document.createElement('iframe');frame.style.cssText='position:fixed;width:1px;height:1px;opacity:0;pointer-events:none';document.body.appendChild(frame);frame.onload=()=>{frame.contentWindow.onafterprint=()=>frame.remove();frame.contentWindow.focus();frame.contentWindow.print();};frame.srcdoc=html;}
+ const html='<!doctype html><html lang="fr"><meta charset="utf-8"><title>'+esc(filename)+'</title><style>'+css+'\n*{box-sizing:border-box}body{margin:0;background:white}.fxpage{margin:0;break-after:page;page-break-after:always}.fxpage:last-child{break-after:auto;page-break-after:auto}.pdfvalue{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}.pdfcheck{display:inline-block;width:10px;height:10px;border:1px solid #333;line-height:9px;text-align:center;margin:1px 2px}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.fxpage{flex:none}.fxpage .pdfcomment{height:auto;overflow:visible;overflow-wrap:anywhere;box-sizing:border-box}.fxpage .fxfield{height:auto}.fxpage .fxfield .pdfvalue{max-width:100%;overflow-wrap:anywhere}.fxpage .fxfield span:first-child{white-space:normal}.fxpage .fxnotes .pdfcomment{min-height:65px}.fxpage .fxsign img{height:100px} @page{size:A4;margin:0}</style>'+collected.join('')+'</html>';
+ const frame=await preparePdfFrame(html);let keepFrame=false;
+ try{
+  const result=inspectPdfLayout(frame.contentDocument,collected.length);
+  if(result){alert('Le contenu du PDF dépasse réellement la zone imprimable ('+result+'). Réduisez le texte indiqué ou le nombre d’actions. Aucun PDF tronqué n’a été créé.');return;}
+  if(archive){return {html,pages:collected.map(pg=>html.replace(collected.join(''),()=>pg))};}
+  if(native){window.ASEIPrint.print(html,filename);}
+  else{frame.contentWindow.onafterprint=()=>frame.remove();frame.contentWindow.focus();frame.contentWindow.print();keepFrame=true;}
+ }finally{if(!keepFrame)frame.remove();}
  }catch(e){alert('Erreur PDF : '+e.message);}
  }
  }finally{if(batch){state.active=original;save();view(archive?'export':'mail')}}
